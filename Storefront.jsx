@@ -27,13 +27,8 @@ export default function Storefront({cat,cart,filter,F,q,Q,sort,T,menu,U,P,D,chan
  </div>
  </div></header>
  <main className="shell storefront">
- <section className="marketHero" id="home">
- <div className="heroCopy"><div className="heroKicker"><span/> سوقك اليومي</div>
- <h1>كل احتياجات البيت<br/><em>في مكان واحد</em></h1>
- <p>تسوق المواد التموينية والخضار والمشروبات ومنتجات العناية اليومية، واختر ما يناسبك بسهولة.</p>
- <div className="heroActions"><a className="primaryCta" href="#shop" onClick={reset}>تسوق المنتجات <ArrowLeft size={19}/></a><a className="secondaryCta" href="#categories">استكشف الأقسام</a></div>
- </div>
- <div className="heroPhoto heroAssortment"><img src="/photos/coffee.jpg" alt="قهوة"/><img src="/photos/snack.jpg" alt="تسالي"/><img src="/photos/cleaning.jpg" alt="منظفات"/><a className="photoCaption" href="#shop" onClick={reset}><span className="captionIcon"><ShoppingBasket size={21}/></span><span><small>اكتشف التشكيلة</small><b>منتجات السوق</b></span><ArrowUpLeft size={18}/></a></div>
+ <section className="storeBanner" id="home">
+ <a href="#shop" onClick={reset} aria-label="تصفح منتجات أسواق أبو الحسن"><img src="/photos/store-banner.png" alt="أسواق أبو الحسن — كل احتياجات البيت في مكان واحد"/></a>
  </section>
  <div className="quickStrip"><a href="#categories"><span><Grid2X2 size={19}/></span> {new Intl.NumberFormat('ar').format(categories.length)} أقسام رئيسية</a><i/><a href="#shop" onClick={reset}><span><ShoppingBasket size={20}/></span> تصفح المنتجات</a>{cat.whatsapp&&<><i/><a href={'https://wa.me/'+cat.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><span><MessageCircle size={19}/></span> تواصل عبر واتساب</a></>}</div>
  <section className="marketSection" id="categories"><div className="sectionHeading"><div><div className="sectionKicker"><span/> تصفح حسب القسم</div><h2>الأقسام الرئيسية</h2></div><span className="sectionMeta">اختر قسمك المفضل</span></div>
