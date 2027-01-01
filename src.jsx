@@ -1,4 +1,5 @@
 import ProductPage from './ProductPage.jsx';
+import {playCartSound} from './cartSounds.js';
 import './features.css';
 import {ShoppingBasket,Candy,CupSoda,Beef,Apple,Wheat,Flower2,SprayCan,Sparkles,Coffee} from 'lucide-react';
 import React,{useState,useEffect} from 'react';import{createRoot}from'react-dom/client';import{ShoppingBag,Search,ArrowLeft,Menu,X,Plus,Minus,Trash2,Package,LayoutDashboard}from'lucide-react';import './style.css';import Storefront from './Storefront.jsx';import './market.css';import Admin from './Admin.jsx';import './admin.css';import {CartDrawer,CartToast} from './CartUI.jsx';import './cart.css';
@@ -17,6 +18,8 @@ const parseKey=key=>{const [id,encoded]=key.split('::');try{return {id,...(encod
 let change=(key,n,options)=>{
  if(options)key=cartKey(key,options);
  const {id}=parseKey(key),p=cat.products.find(p=>p.id===id);if(!p)return;
+ if(n>0)playCartSound('add');
+ else if(n<0&&(cart[key]||0)+n<=0)playCartSound('remove');
  S(old=>{const next={...old},qty=(next[key]||0)+n;if(qty>0)next[key]=qty;else delete next[key];return next});
  if(n>0&&panel!=='cart')Z({product:p,kind:'added'});
 };

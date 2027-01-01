@@ -1,10 +1,41 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect,useRef} from 'react';
 import ProductEditor from './ProductEditor.jsx';
 import OrdersPanel from './OrdersPanel.jsx';
 import {ShoppingBasket,LayoutDashboard,Package,Layers,ClipboardList,LogOut,ArrowRight,Plus,Search,Pencil,Trash2,TrendingUp,ShoppingBag,Wallet,CheckCircle2} from 'lucide-react';
 const statusList=['جديد','قيد التجهيز','تم الشحن','مكتمل','ملغي'];
 export default function Admin({data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money,artNames,Art,SalesChart}){
  const [section,S]=useState('overview'),[term,T]=useState('');
+ const [sound,Snd]=useState(false),[notice,N]=useState('');
+ const audio=useRef(null),seen=useRef(new Set());
+ function beep(){
+  const ctx=audio.current;if(!ctx)return;
+  const tone=ctx.createOscillator(),gain=ctx.createGain();
+  tone.connect(gain);gain.connect(ctx.destination);tone.frequency.value=740;
+  gain.gain.setValueAtTime(0.08,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);
+  tone.start();tone.stop(ctx.currentTime+0.35);
+ }
+ async function enableSound(){
+  try{
+   if(!audio.current)audio.current=new AudioContext();
+   await audio.current.resume();Snd(true);beep();
+  }catch{N('تعذر تشغيل الصوت في هذا المتصفح')}
+ }
+ useEffect(()=>{
+  if(!auth||!data)return;
+  seen.current=new Set(data.orders.map(o=>o.id));
+  const timer=setInterval(async()=>{
+   try{
+    const response=await fetch('/api/admin/orders',{headers:{Authorization:'Basic '+btoa(auth)}});
+    if(!response.ok)return;
+    const orders=await response.json();
+    const fresh=orders.filter(o=>!seen.current.has(o.id));
+    if(fresh.length){N('وصل طلب جديد');if(audio.current?.state==='running')beep()}
+    seen.current=new Set(orders.map(o=>o.id));B(old=>old?{...old,orders}:old);
+   }catch{}
+  },15000);
+  return()=>clearInterval(timer);
+ },[auth]);
  const nav=[['overview','نظرة عامة',LayoutDashboard],['products','المنتجات',Package],['categories','التصنيفات',Layers],['orders','الطلبات',ClipboardList]];
  const logout=()=>{B(null);H('');E(null);M('');S('overview');T('')};
  const brand=<div className="adminBrand"><span className="brandMark"><ShoppingBasket size={24}/></span><span><b>اسواق ابو الحسن</b><small>لوحة الإدارة</small></span></div>;
@@ -21,6 +52,9 @@ export default function Admin({data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money
  return <main className="adminLayout"><aside className="adminSide">{brand}<nav>{nav.map(([id,label,Icon])=><button key={id} className={section===id?'active':''} onClick={()=>changeSection(id)}><Icon size={19}/>{label}</button>)}</nav><div className="sideLinks"><a href="/">العودة إلى المتجر</a><button onClick={logout}><LogOut size={17}/> تسجيل الخروج</button></div></aside>
  <div className="adminContent"><div className="adminPageHead"><div><div className="sectionKicker"><span/> لوحة الإدارة</div><h1>{nav.find(n=>n[0]===section)?.[1]}</h1></div>
  {['products','categories'].includes(section)&&<button className="adminPrimary" onClick={()=>E({kind:section})}><Plus size={18}/> إضافة {section==='products'?'منتج':'تصنيف'}</button>}</div>
+ <div className="adminNotifications"><b>طلبات جديدة ({data.orders.filter(o=>o.status==='جديد').length})</b>
+ <button type="button" onClick={enableSound}>{sound?'الصوت مفعّل':'تفعيل صوت الطلبات'}</button>
+ {notice&&<span role="status">{notice} <button onClick={()=>{changeSection('orders');N('')}}>عرض الطلبات</button></span>}</div>
  {msg&&<div className="adminMessage">{msg}</div>}
  {section==='overview'?<><div className="metricGrid">{[['المنتجات',data.products.length,Package],['الطلبات',data.orders.length,ShoppingBag],['المبيعات',money(sales),Wallet]].map(([label,value,Icon])=><article key={label}><span><Icon size={21}/></span><small>{label}</small><b>{value}</b></article>)}</div>
  <div className="adminPanel"><SalesChart orders={data.orders}/></div><div className="adminPanel"><div className="panelHead"><h2>آخر الطلبات</h2><button onClick={()=>changeSection('orders')}>عرض الكل</button></div>{data.orders.length?orderRows([...data.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5)):<p className="mutedText">لا توجد طلبات بعد.</p>}</div></>:

@@ -19,6 +19,7 @@ function admin(q,r,n){
 }
 app.use('/api/admin',admin);
 app.get('/api/admin/data',async(q,r)=>r.json({products:await store.list('products'),categories:await categories(),orders:await store.list('orders')}));
+app.get('/api/admin/orders',async(q,r)=>r.json(await store.list('orders')));
 app.post('/api/admin/:kind',async(q,r)=>{
  const k=q.params.kind;
  if(!['products','categories'].includes(k))return r.sendStatus(404);
@@ -71,6 +72,15 @@ app.post('/api/orders',async(q,r)=>{
   return o;
  });
  if(!result)return r.status(409).json({error:'الكمية غير متوفرة'});
+ if(process.env.NTFY_TOPIC){
+  try{
+   const response=await fetch('https://ntfy.sh/'+encodeURIComponent(process.env.NTFY_TOPIC),{
+    method:'POST',body:'New order received. Open the store dashboard to view it.',
+    headers:{Title:'New store order'},signal:AbortSignal.timeout(4000)
+   });
+   if(!response.ok)console.error('Order notification delivery failed:',response.status);
+  }catch{console.error('Order notification delivery failed')}
+ }
  r.json(result);
 });
 app.use('/api',(q,r)=>r.sendStatus(404));
