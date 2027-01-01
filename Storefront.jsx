@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react';
-import {ShoppingBasket,ShoppingBag,Search,Menu,X,ArrowLeft,ArrowUpLeft,MessageCircle,Grid2X2,SlidersHorizontal,Leaf,Clock,TrendingUp,Star,LayoutGrid} from 'lucide-react';
+import {ShoppingBasket,ShoppingBag,Search,Menu,X,ArrowLeft,ArrowUpLeft,MessageCircle,Grid2X2,SlidersHorizontal,Leaf,Clock,TrendingUp,Star,LayoutGrid,Instagram,Facebook} from 'lucide-react';
 const photos=['grocery','snack','drink','meat','produce','spice','perfume','temp-cleaning-alt','cosmetics','coffee'];
 function photoError(e){if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback='1';e.currentTarget.src='/art/grocery.svg'}}
 function Brand(){return <span className="marketBrand"><span className="brandMark"><ShoppingBasket size={25} strokeWidth={1.8}/></span><span className="brandWords"><b>اسواق ابو الحسن</b><small>ABU AL HASAN MARKET</small></span></span>}
@@ -50,7 +50,12 @@ export default function Storefront({cat,cart,filter,F,q,Q,sort,T,menu,U,P,D,chan
  </article>)}</div>
  {!visible.length&&<div className="emptyState"><ShoppingBasket size={29}/><p>لا توجد منتجات مطابقة حالياً.</p><button onClick={reset}>عرض جميع المنتجات</button></div>}
  </section>
- <section className="aboutPanel" id="about"><div className="aboutMark"><ShoppingBasket size={42} strokeWidth={1.4}/></div><div><div className="sectionKicker"><span/> عن السوق</div><h2>اسواق ابو الحسن</h2><p>وجهتك لتصفح احتياجات المنزل من المواد التموينية والمنتجات الطازجة والعناية الشخصية.</p></div><a className="aboutLink" href="#shop" onClick={reset}>تصفح المنتجات <ArrowLeft size={17}/></a></section>
+ <section className="aboutPanel" id="about"><div className="aboutMark"><ShoppingBasket size={42} strokeWidth={1.4}/></div><div className="aboutContent"><div className="sectionKicker"><span/> عن السوق</div><h2>اسواق ابو الحسن</h2><p>وجهتك لتصفح احتياجات المنزل من المواد التموينية والمنتجات الطازجة والعناية الشخصية.</p>
+ <p className="founderLine">مؤسس المتجر <b>زين العابدين سكسك</b></p>
+ <div className="aboutSocials">
+ <a href="https://www.instagram.com/aswaqaboalhassan" target="_blank" rel="noreferrer"><Instagram size={17}/> إنستغرام</a>
+ <a href="https://www.facebook.com/share/r/1Fidb8YLFv/" target="_blank" rel="noreferrer"><Facebook size={17}/> فيسبوك</a>
+ </div></div><a className="aboutLink" href="#shop" onClick={reset}>تصفح المنتجات <ArrowLeft size={17}/></a></section>
  </main>
  <footer className="marketFooter"><div className="shell footerInner"><div><Brand/><p>احتياجاتك اليومية في مكان واحد.</p></div><div><b>روابط سريعة</b><a href="#categories">الأقسام الرئيسية</a><a href="#shop" onClick={reset}>المنتجات</a></div><div><b>التواصل</b>{cat.whatsapp&&<a href={'https://wa.me/'+cat.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer">واتساب</a>}</div></div><div className="shell footerEnd">اسواق ابو الحسن</div></footer>
  </>;
