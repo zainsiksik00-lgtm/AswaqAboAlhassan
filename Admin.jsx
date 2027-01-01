@@ -1,4 +1,6 @@
 import React,{useState} from 'react';
+import ProductEditor from './ProductEditor.jsx';
+import OrdersPanel from './OrdersPanel.jsx';
 import {ShoppingBasket,LayoutDashboard,Package,Layers,ClipboardList,LogOut,ArrowRight,Plus,Search,Pencil,Trash2,TrendingUp,ShoppingBag,Wallet,CheckCircle2} from 'lucide-react';
 const statusList=['جديد','قيد التجهيز','تم الشحن','مكتمل','ملغي'];
 export default function Admin({data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money,artNames,Art,SalesChart}){
@@ -23,14 +25,15 @@ export default function Admin({data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money
  {section==='overview'?<><div className="metricGrid">{[['المنتجات',data.products.length,Package],['الطلبات',data.orders.length,ShoppingBag],['المبيعات',money(sales),Wallet]].map(([label,value,Icon])=><article key={label}><span><Icon size={21}/></span><small>{label}</small><b>{value}</b></article>)}</div>
  <div className="adminPanel"><SalesChart orders={data.orders}/></div><div className="adminPanel"><div className="panelHead"><h2>آخر الطلبات</h2><button onClick={()=>changeSection('orders')}>عرض الكل</button></div>{data.orders.length?orderRows([...data.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5)):<p className="mutedText">لا توجد طلبات بعد.</p>}</div></>:
  <div className="adminPanel"><label className="searchField adminSearch"><Search size={18}/><input placeholder="بحث..." value={term} onChange={e=>T(e.target.value)}/></label>
- {section==='orders'?orderRows(filtered):<div className="adminRows">{filtered.map(v=><article className="adminRow" key={v.id}>
+ {section==='orders'?<OrdersPanel orders={data.orders} money={money} mutate={mutate} term={term}/>:<div className="adminRows">{filtered.map(v=><article className="adminRow" key={v.id}>
  {section==='products'?<div className="adminThumb"><Art type={v.art} src={v.image}/></div>:<span className="rowIcon"><Layers size={19}/></span>}
  <div className="rowMain"><b>{v.name}</b>{section==='products'&&<small>{data.categories.find(c=>c.id===v.category)?.name} · المخزون {v.stock}</small>}</div>
  {section==='products'&&<strong>{money(v.price)}</strong>}<button className="rowAction" onClick={()=>E({...v,kind:section})}><Pencil size={16}/> تعديل</button>
  <button className="rowAction danger" onClick={()=>{if(confirm('هل تريد حذف العنصر؟'))mutate(section+'/'+v.id,'DELETE')}}><Trash2 size={16}/> حذف</button></article>)}</div>}
- {!filtered.length&&<p className="mutedText">لا توجد نتائج.</p>}</div>}
+ {section!=='orders'&&!filtered.length&&<p className="mutedText">لا توجد نتائج.</p>}</div>}
  </div>
- {edit&&<div className="overlay" onClick={()=>E(null)}><form className="adminEdit" onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));mutate(edit.kind,'POST',{...edit,...f,featured:f.featured==='on'})}}>
+ {edit?.kind==='products'&&<div className="overlay" onClick={()=>E(null)}><ProductEditor key={edit.id||'new'} edit={edit} categories={data.categories} artNames={artNames} close={()=>E(null)} save={v=>mutate('products','POST',v)}/></div>}
+ {edit?.kind==='categories'&&<div className="overlay" onClick={()=>E(null)}><form className="adminEdit" onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));mutate(edit.kind,'POST',{...edit,...f,featured:f.featured==='on'})}}>
  <div className="panelHead"><h2>{edit.id?'تعديل':'إضافة'} {edit.kind==='products'?'منتج':'تصنيف'}</h2><button type="button" onClick={()=>E(null)}>إغلاق</button></div>
  <label>الاسم<input name="name" defaultValue={edit.name} required/></label>
  {edit.kind==='products'&&<><div className="formPair"><label>السعر<input name="price" type="number" min="0" step=".01" defaultValue={edit.price} required/></label><label>المخزون<input name="stock" type="number" min="0" defaultValue={edit.stock} required/></label></div>

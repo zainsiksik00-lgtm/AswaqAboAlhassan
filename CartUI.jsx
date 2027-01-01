@@ -12,11 +12,11 @@ export function CartDrawer({lines,total,money,Art,categories,change,close,checko
  },[]);
  return <div className="cartBackdrop" onClick={close}><aside ref={drawer} className="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" onClick={e=>e.stopPropagation()}>
  <div className="drawerHead"><span className="drawerHeadIcon"><ShoppingBag size={23}/></span><div><h2 id="cartTitle">سلة التسوق</h2><p>{count} قطعة في السلة</p></div><button ref={closeButton} className="drawerClose" aria-label="إغلاق السلة" onClick={close}><X size={20}/></button></div>
- {lines.length?<><div className="drawerItems">{lines.map(p=><article className="cartItem" key={p.id}>
+ {lines.length?<><div className="drawerItems">{lines.map(p=><article className="cartItem" key={p.cartKey||p.id}>
  <div className="cartThumb"><Art type={p.art} src={p.image}/></div>
- <div className="cartItemInfo"><span className="cartItemCategory">{categories.find(c=>c.id===p.category)?.name}</span><h3>{p.name}</h3><span className="cartUnitPrice">{money(p.price)} للقطعة</span>
- <div className="cartItemControls"><div className="quantityControl"><button aria-label={'تقليل كمية '+p.name} disabled={p.qty<=1} onClick={()=>change(p.id,-1)}><Minus size={15}/></button><b>{p.qty}</b><button aria-label={'زيادة كمية '+p.name} disabled={p.qty>=p.stock} onClick={()=>change(p.id,1)}><Plus size={15}/></button></div>
- <button className="removeItem" aria-label={'إزالة '+p.name} onClick={()=>change(p.id,-p.qty)}><Trash2 size={16}/></button></div></div>
+ <div className="cartItemInfo"><span className="cartItemCategory">{categories.find(c=>c.id===p.category)?.name}</span><h3>{p.name}</h3>{(p.color||p.weight)&&<small>{[p.color,p.weight].filter(Boolean).join(" / ")}</small>}<span className="cartUnitPrice">{money(p.price)} للقطعة</span>
+ <div className="cartItemControls"><div className="quantityControl"><button aria-label={'تقليل كمية '+p.name} disabled={p.qty<=1} onClick={()=>change(p.cartKey||p.id,-1)}><Minus size={15}/></button><b>{p.qty}</b><button aria-label={'زيادة كمية '+p.name} disabled={p.qty>=p.stock} onClick={()=>change(p.cartKey||p.id,1)}><Plus size={15}/></button></div>
+ <button className="removeItem" aria-label={'إزالة '+p.name} onClick={()=>change(p.cartKey||p.id,-p.qty)}><Trash2 size={16}/></button></div></div>
  <strong className="itemTotal">{money(p.price*p.qty)}</strong></article>)}</div>
  <div className="drawerSummary"><div><span>المجموع الفرعي</span><b>{money(total)}</b></div><p>تُستكمل بيانات التوصيل في الخطوة التالية.</p>
  <button className="checkoutButton" onClick={checkout}>إتمام الطلب <ArrowLeft size={19}/></button><button className="continueShopping" onClick={close}>متابعة التسوق</button></div></>:

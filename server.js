@@ -29,7 +29,9 @@ app.post('/api/admin/:kind',async(q,r)=>{
  const existing=cats.find(c=>c.id===v.id);
  const item={id:v.id||randomUUID(),name:v.name.trim(),...(k==='products'?{
  price:+v.price,stock:+v.stock,category:v.category,art:['perfume','watch','candle','oud','grocery','snack','drink','meat','produce','spice','cleaning','cosmetics','coffee'].includes(v.art)?v.art:'perfume',
- description:String(v.description||''),featured:!!v.featured,createdAt:v.createdAt||Date.now(),image:String(v.image||'')
+ description:String(v.description||''),featured:!!v.featured,createdAt:v.createdAt||Date.now(),image:String(v.image||''),
+ colors:Array.isArray(v.colors)?[...new Set(v.colors.map(String).map(s=>s.trim()).filter(Boolean))]:[],
+ weights:Array.isArray(v.weights)?[...new Set(v.weights.map(String).map(s=>s.trim()).filter(Boolean))]:[]
  }:{main:existing?.main!==false,position:existing?.position??Math.max(-1,...cats.map(c=>c.position??-1))+1})};
  await store.put(k,item);r.json(item);
 });
@@ -47,14 +49,24 @@ app.patch('/api/admin/orders/:id',async(q,r)=>{
 app.post('/api/orders',async(q,r)=>{
  const {name,phone,city,address,notes,items}=q.body;
  if(![name,phone,city,address].every(x=>typeof x==='string'&&x.trim())||!Array.isArray(items)||!items.length)return r.status(400).json({error:'بيانات الطلب غير مكتملة'});
- const counts=new Map();
- for(const i of items){if(!i||!Number.isInteger(i.qty)||i.qty<1)return r.sendStatus(400);counts.set(i.id,(counts.get(i.id)||0)+i.qty)}
+ const counts=new Map(), selections=new Map();
+ for(const i of items){
+  if(!i||!Number.isInteger(i.qty)||i.qty<1)return r.sendStatus(400);
+  counts.set(i.id,(counts.get(i.id)||0)+i.qty);
+  const color=String(i.color||''),weight=String(i.weight||''),key=JSON.stringify([i.id,color,weight]);
+  const old=selections.get(key);selections.set(key,{id:i.id,color,weight,qty:(old?.qty||0)+i.qty});
+ }
  const result=await store.transaction(async tx=>{
   const products=await tx.list('products',true),lines=[];
-  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);if(!p||qty>p.stock)return null;lines.push({id,name:p.name,price:p.price,qty})}
+  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);if(!p||qty>p.stock)return null}
+  for(const {id,color,weight,qty} of selections.values()){
+   const p=products.find(p=>p.id===id);
+   if((p.colors?.length&&!p.colors.includes(color))||(!p.colors?.length&&color)||(p.weights?.length&&!p.weights.includes(weight))||(!p.weights?.length&&weight))return null;
+   lines.push({id,name:p.name,price:p.price,qty,...(color?{color}:{}),...(weight?{weight}:{})});
+  }
   const o={id:randomUUID(),name,phone,city,address,notes:String(notes||''),items:lines,total:lines.reduce((s,l)=>s+l.price*l.qty,0),status:'جديد',date:new Date().toISOString()};
   await tx.put('orders',o);
-  for(const l of lines){const p=products.find(p=>p.id===l.id);p.stock-=l.qty;await tx.put('products',p)}
+  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);p.stock-=qty;await tx.put('products',p)}
   return o;
  });
  if(!result)return r.status(409).json({error:'الكمية غير متوفرة'});

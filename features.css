@@ -1,0 +1,50 @@
+.photoEditor,.optionFields{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f6f7ee}
+.photoPreview{position:relative;width:100px;height:100px;border-radius:10px;overflow:hidden}
+.photoPreview img{width:100%;height:100%;object-fit:cover}
+.photoPreview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:white;width:25px;height:25px;display:grid;place-items:center}
+.adminEdit .uploadPhoto{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px dashed #82977c;border-radius:10px;cursor:pointer;color:var(--forest)}
+.uploadPhoto input{position:absolute;width:1px;height:1px;opacity:0}
+.uploadPhoto:focus-within{outline:2px solid var(--forest)}
+.optionFields small{color:var(--muted)}
+.adminEdit textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.ordersPanel{display:grid;gap:14px}
+.orderFilters{display:flex;flex-wrap:wrap;gap:7px}
+.orderFilters button,.orderActions button{border:1px solid var(--line);background:#f2f4ea;border-radius:9px;padding:7px 11px;color:var(--forest);font:inherit}
+.orderFilters button.selected{background:var(--forest);color:white}
+.orderFilters b{font-size:12px;margin-inline-start:4px}
+.orderCard{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fffef8}
+.orderCardHead,.orderMeta,.orderActions,.orderDetails p,.orderLines>div,.orderTotal{display:flex;align-items:center;gap:10px}
+.orderCardHead>div{display:grid;flex:1}.orderCardHead small,.orderMeta{color:var(--muted)}
+.orderIcon{display:grid;place-items:center;width:40px;height:40px;background:var(--sage);border-radius:12px;color:var(--forest)}
+.orderStatus,.detailCategory{border-radius:20px;background:#e4ebda;color:var(--forest);padding:5px 10px;font-size:13px}
+.orderStatus[data-status="جديد"]{background:#f6e9cc;color:#76501b}
+.orderStatus[data-status="ملغي"]{background:#f5e3df;color:#854338}
+.orderMeta{flex-wrap:wrap;font-size:13px;padding:13px 0}
+.orderMeta span{display:flex;align-items:center;gap:5px}
+.orderActions{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.orderActions button{display:flex;align-items:center;gap:5px}
+.orderActions label{display:flex;align-items:center;gap:6px;font-size:13px}
+.orderActions select,.detailInfo select{border:1px solid var(--line);border-radius:9px;padding:8px;background:#fffefa;color:var(--ink);font:inherit}
+.orderDetails{margin-top:12px;padding:12px;background:#f4f5eb;border-radius:10px}
+.orderDetails p{margin:5px 0 10px}.orderLines>div,.orderTotal{justify-content:space-between;padding:7px 0}
+.orderTotal{border-top:1px solid var(--line);font-weight:700}
+.detailPage{min-height:100vh;background:var(--cream);color:var(--ink)}
+.detailHeader{display:flex;justify-content:space-between;align-items:center;padding:16px max(5vw,18px);background:var(--paper);border-bottom:1px solid var(--line)}
+.detailHeader a,.detailHeader button,.detailBack,.detailAdd{display:flex;align-items:center;gap:9px}
+.detailHeader a{font-weight:700;color:var(--forest);font-size:21px}
+.detailHeader button,.detailCartLink{border:1px solid var(--line);background:var(--sage);color:var(--forest);border-radius:10px;padding:9px 13px}
+.detailShell{width:min(1100px,92%);margin:25px auto 60px}
+.detailBack{color:var(--muted);margin-bottom:20px;width:fit-content}
+.detailGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,55px);align-items:start}
+.detailPhoto{overflow:hidden;border-radius:22px;aspect-ratio:1;background:var(--sage)}
+.detailPhoto .art,.detailPhoto img{width:100%;height:100%;object-fit:cover}
+.detailInfo{display:grid;gap:14px;justify-items:start;padding:12px 0}
+.detailInfo h1{font-size:clamp(30px,4vw,48px);line-height:1.25;margin:0;color:var(--forest)}
+.detailInfo>strong{font-size:27px;color:var(--forest)}
+.detailInfo p{margin:0;color:var(--muted)}
+.detailInfo form{display:grid;gap:12px;width:100%;max-width:420px}
+.detailInfo label{display:grid;gap:5px;font-weight:600}
+.detailInfo .quantityControl{justify-self:start}
+.detailInfo .quantityControl button{width:36px;height:36px}
+.detailAdd{justify-content:center;background:var(--forest);color:white;border:0;border-radius:12px;padding:13px;font-weight:700}
+@media(max-width:720px){.detailGrid{grid-template-columns:1fr}.detailPhoto{max-height:440px}.orderCardHead{flex-wrap:wrap}.orderCardHead>strong{margin-inline-start:auto}}
