@@ -46,7 +46,7 @@ export default function Storefront({cat,cart,filter,F,q,Q,sort,T,menu,U,P,D,chan
  <div className="productGallery">{visible.map(p=><article className="marketCard" key={p.id}>
  <button className="cardPhoto" onClick={()=>D(p)} aria-label={'تفاصيل '+p.name}><Art type={p.art} src={p.image}/>{p.featured&&<span className="cardBadge"><Star size={13}/> مميز</span>}</button>
  <div className="cardInfo"><div className="cardCategory">{cat.categories.find(c=>c.id===p.category)?.name}</div><button className="cardTitle" onClick={()=>D(p)}>{p.name}</button>
- <div className="cardBottom"><strong>{money(p.price)}</strong><button className="addButton" disabled={!p.stock} onClick={()=>p.colors?.length||p.weights?.length?D(p):change(p.id,1)}><ShoppingBag size={16}/>{p.stock?'أضف للسلة':'نفد المخزون'}</button></div></div>
+ <div className="cardBottom"><strong>{money(p.price)}</strong><button className="addButton" onClick={()=>p.colors?.length||p.weights?.length?D(p):change(p.id,1)}><ShoppingBag size={16}/>أضف للسلة</button></div></div>
  </article>)}</div>
  {!visible.length&&<div className="emptyState"><ShoppingBasket size={29}/><p>لا توجد منتجات مطابقة حالياً.</p><button onClick={reset}>عرض جميع المنتجات</button></div>}
  </section>

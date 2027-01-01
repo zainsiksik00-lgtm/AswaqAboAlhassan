@@ -25,13 +25,13 @@ app.post('/api/admin/:kind',async(q,r)=>{
  const v=q.body;
  if(!v.name?.trim())return r.status(400).json({error:'الاسم مطلوب'});
  const cats=await categories();
- if(k==='products'&&(!Number.isFinite(+v.price)||+v.price<0||!Number.isInteger(+v.stock)||+v.stock<0||!cats.some(c=>c.id===v.category)))return r.status(400).json({error:'تحقق من السعر والمخزون والتصنيف'});
+ if(k==='products'&&(!Number.isFinite(+v.price)||+v.price<0||!cats.some(c=>c.id===v.category)))return r.status(400).json({error:'تحقق من السعر والمخزون والتصنيف'});
  const existing=cats.find(c=>c.id===v.id);
  const item={id:v.id||randomUUID(),name:v.name.trim(),...(k==='products'?{
- price:+v.price,stock:+v.stock,category:v.category,art:['perfume','watch','candle','oud','grocery','snack','drink','meat','produce','spice','cleaning','cosmetics','coffee'].includes(v.art)?v.art:'perfume',
+ price:+v.price,stock:Number.isInteger(+v.stock)?+v.stock:0,category:v.category,art:['perfume','watch','candle','oud','grocery','snack','drink','meat','produce','spice','cleaning','cosmetics','coffee'].includes(v.art)?v.art:'perfume',
  description:String(v.description||''),featured:!!v.featured,createdAt:v.createdAt||Date.now(),image:String(v.image||''),
  colors:Array.isArray(v.colors)?[...new Set(v.colors.map(String).map(s=>s.trim()).filter(Boolean))]:[],
- weights:Array.isArray(v.weights)?[...new Set(v.weights.map(String).map(s=>s.trim()).filter(Boolean))]:[]
+ weights:Array.isArray(v.weights)?v.weights.map(w=>typeof w==='string'?{label:w.trim(),price:+v.price}:{label:String(w.label||'').trim(),price:Number(w.price)}).filter(w=>w.label&&Number.isFinite(w.price)&&w.price>=0):[]
  }:{main:existing?.main!==false,position:existing?.position??Math.max(-1,...cats.map(c=>c.position??-1))+1})};
  await store.put(k,item);r.json(item);
 });
@@ -58,15 +58,16 @@ app.post('/api/orders',async(q,r)=>{
  }
  const result=await store.transaction(async tx=>{
   const products=await tx.list('products',true),lines=[];
-  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);if(!p||qty>p.stock)return null}
+  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);if(!p)return null}
   for(const {id,color,weight,qty} of selections.values()){
    const p=products.find(p=>p.id===id);
-   if((p.colors?.length&&!p.colors.includes(color))||(!p.colors?.length&&color)||(p.weights?.length&&!p.weights.includes(weight))||(!p.weights?.length&&weight))return null;
-   lines.push({id,name:p.name,price:p.price,qty,...(color?{color}:{}),...(weight?{weight}:{})});
+   const selectedWeight=(p.weights||[]).map(w=>typeof w==='string'?{label:w,price:p.price}:w).find(w=>w.label===weight);
+   if((p.colors?.length&&!p.colors.includes(color))||(!p.colors?.length&&color)||((p.weights||[]).length&&!selectedWeight)||(!(p.weights||[]).length&&weight))return null;
+   lines.push({id,name:p.name,price:selectedWeight?selectedWeight.price:p.price,qty,...(color?{color}:{}),...(weight?{weight}:{})});
   }
   const o={id:randomUUID(),name,phone,city,address,notes:String(notes||''),items:lines,total:lines.reduce((s,l)=>s+l.price*l.qty,0),status:'جديد',date:new Date().toISOString()};
   await tx.put('orders',o);
-  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);p.stock-=qty;await tx.put('products',p)}
+
   return o;
  });
  if(!result)return r.status(409).json({error:'الكمية غير متوفرة'});

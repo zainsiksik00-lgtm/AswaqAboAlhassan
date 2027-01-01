@@ -176,3 +176,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .categoryName:hover,.categoryName.selected{background:var(--forest);border-color:var(--forest);color:#fff8e8}
 .categoryName:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:620px){.categoryNames{gap:6px}.categoryName{font-size:13px;padding:7px 11px;border-radius:8px}}
+
+.aboutContent{min-width:0}
+.aboutPanel .founderLine{margin-top:9px;font-size:14px}
+.founderLine b{color:var(--forest);display:inline-block;margin-inline-start:5px}
+.aboutSocials{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.aboutSocials a{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #b9c9b2;border-radius:9px;color:var(--forest);background:#ffffff75;font-size:13px;font-weight:600;text-decoration:none}
+.aboutSocials a:hover{background:var(--forest);color:#fff8e8}

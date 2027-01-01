@@ -17,12 +17,10 @@ const parseKey=key=>{const [id,encoded]=key.split('::');try{return {id,...(encod
 let change=(key,n,options)=>{
  if(options)key=cartKey(key,options);
  const {id}=parseKey(key),p=cat.products.find(p=>p.id===id);if(!p)return;
- const used=Object.entries(cart).reduce((sum,[k,v])=>sum+(parseKey(k).id===id?v:0),0);
- if(n>0&&used+n>p.stock){if(panel!=='cart')Z({product:p,kind:'limit'});return}
  S(old=>{const next={...old},qty=(next[key]||0)+n;if(qty>0)next[key]=qty;else delete next[key];return next});
  if(n>0&&panel!=='cart')Z({product:p,kind:'added'});
 };
-let lines=Object.entries(cart).flatMap(([key,qty])=>{const options=parseKey(key),p=cat.products.find(p=>p.id===options.id);return p?[{...p,...options,cartKey:key,qty}]:[]});
+let lines=Object.entries(cart).flatMap(([key,qty])=>{const options=parseKey(key),p=cat.products.find(p=>p.id===options.id);return p?[{...p,...options,price:(p.weights||[]).map(w=>typeof w==='string'?{label:w,price:p.price}:w).find(w=>w.label===options.weight)?.price??p.price,cartKey:key,qty}]:[]});
 let total=lines.reduce((a,p)=>a+p.price*p.qty,0);
 let products=cat.products.filter(p=>(!filter||p.category===filter)&&p.name.includes(q)).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:(b.createdAt||0)-(a.createdAt||0));
 let loadAdmin=async token=>{try{B(await api('admin/data','GET',null,token));H(token);M('')}catch(e){M(e.message)}};
