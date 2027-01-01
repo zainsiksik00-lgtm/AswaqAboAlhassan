@@ -142,3 +142,37 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .marketNav a:nth-child(3),.marketNav a:nth-child(4){display:block}
 
+
+/* Compact storefront hero */
+.storefront .marketHero{margin-top:18px;min-height:clamp(340px,25vw,410px);grid-template-columns:1fr 1.12fr;border-radius:21px}
+.marketHero .heroCopy{padding:clamp(22px,2.8vw,46px)}
+.marketHero .heroCopy h1{font-size:clamp(30px,3.1vw,52px);line-height:1.2;letter-spacing:-1.3px;margin:9px 0 8px}
+.marketHero .heroCopy p{font-size:clamp(14px,1.12vw,18px);line-height:1.65;margin:0 0 15px;max-width:460px}
+.marketHero .heroKicker{font-size:13px}
+.marketHero .heroActions{gap:9px}
+.marketHero .primaryCta,.marketHero .secondaryCta{min-height:38px;padding:8px 15px;font-size:14px}
+.marketHero .photoCaption{bottom:13px;right:13px;padding:7px 10px}
+@media(max-width:850px){
+ .storefront .marketHero{min-height:285px}
+ .marketHero .heroCopy{padding:19px}
+ .marketHero .heroCopy h1{font-size:clamp(27px,4.2vw,37px)}
+ .marketHero .heroCopy p{font-size:14px;margin-bottom:10px}
+ .marketHero .primaryCta,.marketHero .secondaryCta{padding:6px 10px;font-size:12px;min-height:32px}
+}
+@media(max-width:620px){
+ .storefront .marketHero{margin-top:11px;min-height:0;grid-template-columns:1fr;border-radius:15px}
+ .marketHero .heroCopy{padding:15px 17px}
+ .marketHero .heroCopy h1{font-size:clamp(27px,7.2vw,39px);margin:6px 0}
+ .marketHero .heroCopy p{font-size:13px;line-height:1.55;margin-bottom:10px}
+ .marketHero .heroPhoto{min-height:135px;height:clamp(135px,36vw,205px)}
+ .marketHero .photoCaption{bottom:8px;right:8px;padding:5px 7px;gap:5px}
+ .marketHero .photoCaption b{font-size:12px}
+ .marketHero .photoCaption small{font-size:10px}
+}
+
+/* Category navigation */
+.categoryNames{display:flex;flex-wrap:wrap;gap:9px}
+.categoryName{display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--forest);font-size:15px;font-weight:600;text-decoration:none;transition:background .18s,color .18s,border-color .18s}
+.categoryName:hover,.categoryName.selected{background:var(--forest);border-color:var(--forest);color:#fff8e8}
+.categoryName:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:620px){.categoryNames{gap:6px}.categoryName{font-size:13px;padding:7px 11px;border-radius:8px}}

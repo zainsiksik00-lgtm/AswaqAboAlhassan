@@ -37,10 +37,7 @@ export default function Storefront({cat,cart,filter,F,q,Q,sort,T,menu,U,P,D,chan
  </section>
  <div className="quickStrip"><a href="#categories"><span><Grid2X2 size={19}/></span> {new Intl.NumberFormat('ar').format(categories.length)} أقسام رئيسية</a><i/><a href="#shop" onClick={reset}><span><ShoppingBasket size={20}/></span> تصفح المنتجات</a>{cat.whatsapp&&<><i/><a href={'https://wa.me/'+cat.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><span><MessageCircle size={19}/></span> تواصل عبر واتساب</a></>}</div>
  <section className="marketSection" id="categories"><div className="sectionHeading"><div><div className="sectionKicker"><span/> تصفح حسب القسم</div><h2>الأقسام الرئيسية</h2></div><span className="sectionMeta">اختر قسمك المفضل</span></div>
- <div className="categoryGallery">{categories.map(c=><a className="categoryTile" key={c.id} href="#shop" onClick={()=>choose(c)}>
- <img src={'/photos/'+(photos[c.position]||'grocery')+'.jpg'} onError={photoError} alt=""/>
- <span className="tileShade"/><span className="tileContent"><span className="tileIcon"><CategoryIcon category={c}/></span><b>{c.name}</b><span className="tileArrow"><ArrowUpLeft size={17}/></span></span>
- </a>)}</div></section>
+ <div className="categoryNames">{categories.map(c=><a className={filter===c.id?'categoryName selected':'categoryName'} key={c.id} href="#shop" onClick={()=>choose(c)}>{c.name}</a>)}</div></section>
  <section className="marketSection productSection" id="shop"><div className="sectionHeading"><div><div className="sectionKicker"><span/> اكتشف تشكيلتنا</div><h2>{filter?cat.categories.find(c=>c.id===filter)?.name||'المنتجات':'تسوق المنتجات'}</h2></div></div>
  <div className="collectionTabs">{tabs.map(([id,label,Icon])=><button key={id} className={collection===id?'selected':''} onClick={()=>V(id)}><Icon size={16}/>{label}</button>)}</div>
  <div className="shopTools"><label className="searchField"><Search size={19}/><input placeholder="ابحث عن منتج..." value={q} onChange={e=>{Q(e.target.value);V('all')}}/></label>
