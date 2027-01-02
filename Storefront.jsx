@@ -1,4 +1,5 @@
 import React,{useState,useEffect} from 'react';
+import {InfoLinks} from './InfoPage.jsx';
 import {ShoppingBasket,ShoppingBag,Search,Menu,X,ArrowLeft,ArrowUpLeft,MessageCircle,Grid2X2,SlidersHorizontal,Leaf,Clock,TrendingUp,Star,LayoutGrid,Instagram,Facebook} from 'lucide-react';
 const photos=['grocery','snack','drink','meat','produce','spice','perfume','temp-cleaning-alt','cosmetics','coffee'];
 function photoError(e){if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback='1';e.currentTarget.src='/art/grocery.svg'}}
@@ -52,7 +53,9 @@ export default function Storefront({cat,cart,filter,F,q,Q,sort,T,menu,U,P,D,chan
  <a href="https://www.facebook.com/share/r/1Fidb8YLFv/" target="_blank" rel="noreferrer"><Facebook size={17}/> فيسبوك</a>
  </div></div><a className="aboutLink" href="#shop" onClick={reset}>تصفح المنتجات <ArrowLeft size={17}/></a></section>
  </main>
- <footer className="marketFooter"><div className="shell footerInner"><div><Brand/><p>احتياجاتك اليومية في مكان واحد.</p></div><div><b>روابط سريعة</b><a href="#categories">الأقسام الرئيسية</a><a href="#shop" onClick={reset}>المنتجات</a></div><div><b>التواصل</b>{cat.whatsapp&&<a href={'https://wa.me/'+cat.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer">واتساب</a>}</div></div><div className="shell footerEnd">اسواق ابو الحسن</div></footer>
+ <footer className="marketFooter"><div className="shell footerInner"><div><Brand/><p>احتياجاتك اليومية في مكان واحد.</p></div><div><b>روابط سريعة</b><a href="#categories">الأقسام الرئيسية</a><a href="#shop" onClick={reset}>المنتجات</a></div><div><b>التواصل</b>{cat.whatsapp&&<a href={'https://wa.me/'+cat.whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer">واتساب</a>}</div></div>
+ <div className="shell footerInfo"><InfoLinks/></div>
+ <div className="shell footerEnd">اسواق ابو الحسن · تصميم المتجر بواسطة زين العابدين سكسك</div></footer>
  </>;
 }
 

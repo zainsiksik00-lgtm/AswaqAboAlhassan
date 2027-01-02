@@ -195,3 +195,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .storeBanner img{height:auto;aspect-ratio:8/3;object-fit:contain;background:#f5f0df}
 .storeBanner a:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 @media(max-width:620px){.storeBanner{margin-top:10px;border-radius:13px}}
+
+.footerInfo{padding:15px 0;border-top:1px solid #ffffff25}
+.infoLinks{display:flex;flex-wrap:wrap;gap:9px 16px}
+.marketFooter .infoLinks a{color:#e6e9df;font-size:14px;text-decoration:none}
+.infoLinks a:hover{text-decoration:underline}
+.infoPage{max-width:850px;margin:30px auto;padding:20px;min-height:65vh;color:var(--forest)}
+.infoPage article{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,40px);margin:18px 0}
+.infoPage article p{line-height:1.9;color:var(--muted)}
+.infoPage .infoLinks a{color:var(--forest)}
+.infoPage small{display:block;margin-top:20px;color:var(--muted)}
+.infoContact{display:inline-flex;align-items:center;gap:7px;background:var(--forest);color:white;padding:10px 15px;border-radius:10px}
+.infoPage article h2{font-size:clamp(20px,2.4vw,28px);margin:8px 0 12px;color:var(--forest)}
+.infoPage article ul{padding-inline-start:24px;line-height:2;color:var(--muted);margin:12px 0 18px}
+.infoPage article li{padding-inline-start:3px;margin:4px 0}

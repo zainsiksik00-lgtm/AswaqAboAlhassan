@@ -1,4 +1,5 @@
 import ProductPage from './ProductPage.jsx';
+import InfoPage from './InfoPage.jsx';
 import {playCartSound} from './cartSounds.js';
 import './features.css';
 import {ShoppingBasket,Candy,CupSoda,Beef,Apple,Wheat,Flower2,SprayCan,Sparkles,Coffee} from 'lucide-react';
@@ -28,6 +29,7 @@ let total=lines.reduce((a,p)=>a+p.price*p.qty,0);
 let products=cat.products.filter(p=>(!filter||p.category===filter)&&p.name.includes(q)).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:(b.createdAt||0)-(a.createdAt||0));
 let loadAdmin=async token=>{try{B(await api('admin/data','GET',null,token));H(token);M('')}catch(e){M(e.message)}};
 let mutate=async(url,method,body)=>{try{await api('admin/'+url,method,body,auth);E(null);await loadAdmin(auth);await refresh()}catch(e){M(e.message)}};
+if(location.pathname.startsWith('/info/'))return <InfoPage id={location.pathname.slice(6)} whatsapp={cat.whatsapp}/>;
 if(admin)return <Admin {...{data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money,artNames,Art,SalesChart}}/>;
 const productId=location.pathname.startsWith('/product/')?decodeURIComponent(location.pathname.slice(9)):'';
 const selected=cat.products.find(p=>p.id===productId);
