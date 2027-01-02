@@ -62,7 +62,9 @@ export default function Admin({data,auth,H,B,loadAdmin,mutate,edit,E,msg,M,money
  {section==='orders'?<OrdersPanel orders={data.orders} money={money} mutate={mutate} term={term}/>:<div className="adminRows">{filtered.map(v=><article className="adminRow" key={v.id}>
  {section==='products'?<div className="adminThumb"><Art type={v.art} src={v.image}/></div>:<span className="rowIcon"><Layers size={19}/></span>}
  <div className="rowMain"><b>{v.name}</b>{section==='products'&&<small>{data.categories.find(c=>c.id===v.category)?.name} · المخزون {v.stock}</small>}</div>
- {section==='products'&&<strong>{money(v.price)}</strong>}<button className="rowAction" onClick={()=>E({...v,kind:section})}><Pencil size={16}/> تعديل</button>
+ {section==='products'&&<strong>{money(v.price)}</strong>}
+ {section==='products'&&<button type="button" className="rowAction" aria-pressed={v.visible!==false} onClick={()=>mutate('products','POST',{...v,visible:v.visible===false})}>{v.visible===false?'إظهار في المتجر':'إخفاء من المتجر'}</button>}
+ <button className="rowAction" onClick={()=>E({...v,kind:section})}><Pencil size={16}/> تعديل</button>
  <button className="rowAction danger" onClick={()=>{if(confirm('هل تريد حذف العنصر؟'))mutate(section+'/'+v.id,'DELETE')}}><Trash2 size={16}/> حذف</button></article>)}</div>}
  {section!=='orders'&&!filtered.length&&<p className="mutedText">لا توجد نتائج.</p>}</div>}
  </div>

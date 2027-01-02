@@ -8,7 +8,7 @@ const store=await createStore();
 const categories=async()=> (await store.list('categories')).sort((a,b)=>(Number(b.main!==false)-Number(a.main!==false))||((a.position??999)-(b.position??999)));
 const app=express();
 app.use(express.json({limit:'100kb'}));
-app.get('/api/catalog',async(q,r)=>r.json({products:await store.list('products'),categories:await categories(),whatsapp:process.env.WHATSAPP_NUMBER||'',sales:(await store.list('orders')).filter(o=>o.status!=='ملغي').flatMap(o=>o.items).reduce((a,i)=>(a[i.id]=(a[i.id]||0)+i.qty,a),{})}));
+app.get('/api/catalog',async(q,r)=>r.json({products:(await store.list('products')).filter(p=>p.visible!==false),categories:await categories(),whatsapp:process.env.WHATSAPP_NUMBER||'',sales:(await store.list('orders')).filter(o=>o.status!=='ملغي').flatMap(o=>o.items).reduce((a,i)=>(a[i.id]=(a[i.id]||0)+i.qty,a),{})}));
 function admin(q,r,n){
  const user=process.env.ADMIN_USER,pass=process.env.ADMIN_PASSWORD;
  if(!user||!pass)return r.status(503).json({error:'يرجى إعداد بيانات الإدارة في ملف البيئة'});
@@ -29,7 +29,7 @@ app.post('/api/admin/:kind',async(q,r)=>{
  if(k==='products'&&(!Number.isFinite(+v.price)||+v.price<0||!cats.some(c=>c.id===v.category)))return r.status(400).json({error:'تحقق من السعر والمخزون والتصنيف'});
  const existing=cats.find(c=>c.id===v.id);
  const item={id:v.id||randomUUID(),name:v.name.trim(),...(k==='products'?{
- price:+v.price,stock:Number.isInteger(+v.stock)?+v.stock:0,category:v.category,art:['perfume','watch','candle','oud','grocery','snack','drink','meat','produce','spice','cleaning','cosmetics','coffee'].includes(v.art)?v.art:'perfume',
+ price:+v.price,stock:Number.isInteger(+v.stock)?+v.stock:0,visible:v.visible!==false,category:v.category,art:['perfume','watch','candle','oud','grocery','snack','drink','meat','produce','spice','cleaning','cosmetics','coffee'].includes(v.art)?v.art:'perfume',
  description:String(v.description||''),featured:!!v.featured,createdAt:v.createdAt||Date.now(),image:String(v.image||''),
  colors:Array.isArray(v.colors)?[...new Set(v.colors.map(String).map(s=>s.trim()).filter(Boolean))]:[],
  weights:Array.isArray(v.weights)?v.weights.map(w=>typeof w==='string'?{label:w.trim(),price:+v.price}:{label:String(w.label||'').trim(),price:Number(w.price)}).filter(w=>w.label&&Number.isFinite(w.price)&&w.price>=0):[]
@@ -59,7 +59,7 @@ app.post('/api/orders',async(q,r)=>{
  }
  const result=await store.transaction(async tx=>{
   const products=await tx.list('products',true),lines=[];
-  for(const [id,qty] of counts){const p=products.find(p=>p.id===id);if(!p)return null}
+  for(const [id,qty] of counts){const p=products.find(p=>p.id===id&&p.visible!==false);if(!p)return null}
   for(const {id,color,weight,qty} of selections.values()){
    const p=products.find(p=>p.id===id);
    const selectedWeight=(p.weights||[]).map(w=>typeof w==='string'?{label:w,price:p.price}:w).find(w=>w.label===weight);

@@ -11,3 +11,12 @@ test('weighted prices and unlimited quantities',async()=>{
  assert.equal(order.total,80);assert.equal(order.items[0].price,40);
  assert.equal((await call('orders','POST',{...customer,items:[{id:p.id,qty:1,weight:'unknown'}]})).status,409);
 });
+test('product visibility can be changed without deleting it',async()=>{
+ const catalog=(await call('catalog')).data;
+ const p=(await call('admin/products','POST',{name:'Visibility test',price:10,category:catalog.categories[0].id},true)).data;
+ await call('admin/products','POST',{...p,visible:false},true);
+ assert.ok(!(await call('catalog')).data.products.some(x=>x.id===p.id));
+ assert.ok((await call('admin/data','GET',null,true)).data.products.some(x=>x.id===p.id));
+ await call('admin/products','POST',{...p,visible:true},true);
+ assert.ok((await call('catalog')).data.products.some(x=>x.id===p.id));
+});
